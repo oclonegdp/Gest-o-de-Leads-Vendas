@@ -1,0 +1,391 @@
+import { Client, Deal, ActivityLog, SchemaEntity } from '../types';
+
+export const initialClients: Client[] = [
+  {
+    id: 'cli-101',
+    name: 'Roberto Valente',
+    company: 'TechCorp Solutions',
+    email: 'roberto@techcorp.io',
+    phone: '+55 11 98765-4321',
+    tier: 'Enterprise',
+    status: 'em_negociacao',
+    leadScore: 94,
+    mrr: 45000,
+    createdAt: '2026-01-15',
+    lastContactDate: '2026-08-05',
+    industry: 'Tecnologia & Cloud',
+    notesCount: 4,
+    assignedAgent: 'Carlos Mendez (Senior AE)',
+    notes: [
+      {
+        id: 'n-1',
+        author: 'Carlos Mendez',
+        timestamp: '2026-08-05 14:30',
+        content: 'Reunião de alinhamento técnico concluída. Cliente aprovou o modelo de segurança Cyber-Industrial e solicitou proposta formal com suporte 24/7.',
+      },
+      {
+        id: 'n-2',
+        author: 'Fernanda Lima',
+        timestamp: '2026-07-28 10:15',
+        content: 'Demonstração do módulo de IA realizada para a diretoria de TI. Impressionados com a explicação automatizada de lead scores.',
+      }
+    ]
+  },
+  {
+    id: 'cli-102',
+    name: 'Juliana Siqueira',
+    company: 'Banco Cyber S.A.',
+    email: 'j.siqueira@bancocyber.com.br',
+    phone: '+55 11 91234-5678',
+    tier: 'Enterprise',
+    status: 'em_negociacao',
+    leadScore: 98,
+    mrr: 120000,
+    createdAt: '2026-02-01',
+    lastContactDate: '2026-08-06',
+    industry: 'Finanças & Banking',
+    notesCount: 6,
+    assignedAgent: 'Luciana Ramos (Enterprise Lead)',
+    notes: [
+      {
+        id: 'n-3',
+        author: 'Luciana Ramos',
+        timestamp: '2026-08-06 09:00',
+        content: 'Minuta contratual enviada ao jurídico do Banco Cyber. Aguardando assinatura para o SLA de 99.99%.',
+      }
+    ]
+  },
+  {
+    id: 'cli-103',
+    name: 'Marcos Aurelio',
+    company: 'Logix Global Express',
+    email: 'marcos@logixglobal.com',
+    phone: '+55 41 99887-1122',
+    tier: 'Enterprise',
+    status: 'ativo',
+    leadScore: 88,
+    mrr: 38000,
+    createdAt: '2025-11-10',
+    lastContactDate: '2026-08-04',
+    industry: 'Logística & Cadeia de Suprimentos',
+    notesCount: 3,
+    assignedAgent: 'Carlos Mendez (Senior AE)',
+    notes: [
+      {
+        id: 'n-4',
+        author: 'Carlos Mendez',
+        timestamp: '2026-08-04 16:45',
+        content: 'Renovação anual concluída com upgrade do módulo de Kanban em tempo real.',
+      }
+    ]
+  },
+  {
+    id: 'cli-104',
+    name: 'Camila Alencar',
+    company: 'OmniRetail Brasil',
+    email: 'camila.alencar@omniretail.com.br',
+    phone: '+55 21 97654-3210',
+    tier: 'Mid-Market',
+    status: 'lead',
+    leadScore: 76,
+    mrr: 18000,
+    createdAt: '2026-06-12',
+    lastContactDate: '2026-08-02',
+    industry: 'E-commerce & Varejo',
+    notesCount: 2,
+    assignedAgent: 'Pedro Santos (SDR)',
+    notes: [
+      {
+        id: 'n-5',
+        author: 'Pedro Santos',
+        timestamp: '2026-08-02 11:20',
+        content: 'Primeira chamada de qualificação realizada. Interesse em integrar CRM com ERP e-commerce.',
+      }
+    ]
+  },
+  {
+    id: 'cli-105',
+    name: 'Dr. Fernando Vasconcelos',
+    company: 'Apex BioTech Labs',
+    email: 'f.vasconcelos@apexbio.med.br',
+    phone: '+55 31 98223-4455',
+    tier: 'Enterprise',
+    status: 'em_negociacao',
+    leadScore: 91,
+    mrr: 65000,
+    createdAt: '2026-04-18',
+    lastContactDate: '2026-08-05',
+    industry: 'Biotecnologia & Saúde',
+    notesCount: 5,
+    assignedAgent: 'Luciana Ramos (Enterprise Lead)',
+    notes: [
+      {
+        id: 'n-6',
+        author: 'Luciana Ramos',
+        timestamp: '2026-08-05 18:10',
+        content: 'Proposta customizada de conformidade HIPAA/LGPD aprovada pelo compliance do laboratório.',
+      }
+    ]
+  },
+  {
+    id: 'cli-106',
+    name: 'Patricia Boulos',
+    company: 'NextGen Energy & Grid',
+    email: 'patricia@nextgenenergy.io',
+    phone: '+55 19 99112-3344',
+    tier: 'Mid-Market',
+    status: 'lead',
+    leadScore: 82,
+    mrr: 25000,
+    createdAt: '2026-07-01',
+    lastContactDate: '2026-08-01',
+    industry: 'Energia Limpa & Smart Grid',
+    notesCount: 1,
+    assignedAgent: 'Pedro Santos (SDR)',
+    notes: [
+      {
+        id: 'n-7',
+        author: 'Pedro Santos',
+        timestamp: '2026-08-01 15:00',
+        content: 'Inbound lead recebido via site. Agendada demo técnica com o time de engenharia.',
+      }
+    ]
+  }
+];
+
+export const initialDeals: Deal[] = [
+  {
+    id: 'deal-201',
+    title: 'Migração Cloud & CRM Enterprise (TechCorp)',
+    clientId: 'cli-101',
+    clientName: 'Roberto Valente',
+    company: 'TechCorp Solutions',
+    value: 540000,
+    stage: 'negociacao',
+    probability: 85,
+    expectedCloseDate: '2026-08-25',
+    leadScore: 94,
+    assignedTo: 'Carlos Mendez',
+    priority: 'Alta',
+    tags: ['Cloud', 'Enterprise', 'Multi-tenant'],
+    updatedAt: '2026-08-05 14:30',
+    summary: 'Projeto de migração de 5.000 usuários para a arquitetura CRM Enterprise com integração Gemini API.',
+  },
+  {
+    id: 'deal-202',
+    title: 'Implementação Core Banking CRM (Banco Cyber)',
+    clientId: 'cli-102',
+    clientName: 'Juliana Siqueira',
+    company: 'Banco Cyber S.A.',
+    value: 1440000,
+    stage: 'proposta',
+    probability: 90,
+    expectedCloseDate: '2026-08-30',
+    leadScore: 98,
+    assignedTo: 'Luciana Ramos',
+    priority: 'Alta',
+    tags: ['Banking', 'High-Security', 'SLA 99.99%'],
+    updatedAt: '2026-08-06 09:00',
+    summary: 'Infraestrutura de atendimento e relacionamento automatizado com IA para alta renda.',
+  },
+  {
+    id: 'deal-203',
+    title: 'Rastreamento & CRM Varejo Omni (OmniRetail)',
+    clientId: 'cli-104',
+    clientName: 'Camila Alencar',
+    company: 'OmniRetail Brasil',
+    value: 216000,
+    stage: 'qualificacao',
+    probability: 50,
+    expectedCloseDate: '2026-09-15',
+    leadScore: 76,
+    assignedTo: 'Pedro Santos',
+    priority: 'Média',
+    tags: ['Varejo', 'E-commerce', 'API ERP'],
+    updatedAt: '2026-08-02 11:20',
+    summary: 'Integração de canais de atendimento físico e online com gestão unificada de pipeline.',
+  },
+  {
+    id: 'deal-204',
+    title: 'Módulo de Conformidade BioTech (Apex Bio)',
+    clientId: 'cli-105',
+    clientName: 'Dr. Fernando Vasconcelos',
+    company: 'Apex BioTech Labs',
+    value: 780000,
+    stage: 'proposta',
+    probability: 75,
+    expectedCloseDate: '2026-08-28',
+    leadScore: 91,
+    assignedTo: 'Luciana Ramos',
+    priority: 'Alta',
+    tags: ['Healthcare', 'LGPD/HIPAA', 'Audit Trail'],
+    updatedAt: '2026-08-05 18:10',
+    summary: 'Licenciamento anual com suporte a audit logs invioláveis e controle de acesso biométrico.',
+  },
+  {
+    id: 'deal-205',
+    title: 'Automação de Grid Energy CRM (NextGen)',
+    clientId: 'cli-106',
+    clientName: 'Patricia Boulos',
+    company: 'NextGen Energy & Grid',
+    value: 300000,
+    stage: 'lead_novo',
+    probability: 25,
+    expectedCloseDate: '2026-10-10',
+    leadScore: 82,
+    assignedTo: 'Pedro Santos',
+    priority: 'Média',
+    tags: ['CleanEnergy', 'SmartGrid', 'SDR'],
+    updatedAt: '2026-08-01 15:00',
+    summary: 'Lead qualificado via campanha inbound, aguardando validação do escopo técnico.',
+  },
+  {
+    id: 'deal-206',
+    title: 'Renovação Contratual Global (Logix Global)',
+    clientId: 'cli-103',
+    clientName: 'Marcos Aurelio',
+    company: 'Logix Global Express',
+    value: 456000,
+    stage: 'fechado_ganho',
+    probability: 100,
+    expectedCloseDate: '2026-08-04',
+    leadScore: 88,
+    assignedTo: 'Carlos Mendez',
+    priority: 'Alta',
+    tags: ['Contrato Fechado', 'Logística', 'Renovado'],
+    updatedAt: '2026-08-04 16:45',
+    summary: 'Contrato renovado por mais 24 meses com ampliação de licenças para a América Latina.',
+  }
+];
+
+export const initialActivityLogs: ActivityLog[] = [
+  {
+    id: 'act-301',
+    timestamp: '2026-08-06 09:00:12',
+    type: 'deal_moved',
+    description: 'Proposta enviada e minuta encaminhada para validação jurídica do cliente.',
+    author: 'Luciana Ramos',
+    dealTitle: 'Implementação Core Banking CRM',
+    clientName: 'Banco Cyber S.A.',
+    metadata: { stageFrom: 'qualificacao', stageTo: 'proposta', value: 1440000 }
+  },
+  {
+    id: 'act-302',
+    timestamp: '2026-08-05 18:10:45',
+    type: 'note_added',
+    description: 'Nota adicionada: "Proposta customizada de conformidade HIPAA/LGPD aprovada pelo compliance".',
+    author: 'Luciana Ramos',
+    dealTitle: 'Módulo de Conformidade BioTech',
+    clientName: 'Apex BioTech Labs',
+  },
+  {
+    id: 'act-303',
+    timestamp: '2026-08-05 14:30:22',
+    type: 'call_logged',
+    description: 'Reunião estratégica de alinhamento com CTO e Gerente de TI realizada.',
+    author: 'Carlos Mendez',
+    dealTitle: 'Migração Cloud & CRM Enterprise',
+    clientName: 'TechCorp Solutions',
+  },
+  {
+    id: 'act-304',
+    timestamp: '2026-08-04 16:45:00',
+    type: 'deal_created',
+    description: 'Contrato de renovação marcado como Fechado/Ganho (R$ 456.000).',
+    author: 'Carlos Mendez',
+    dealTitle: 'Renovação Contratual Global',
+    clientName: 'Logix Global Express',
+  },
+  {
+    id: 'act-305',
+    timestamp: '2026-08-02 11:20:05',
+    type: 'email_sent',
+    description: 'E-mail enviado: Apresentação de arquitetura e casos de uso no varejo.',
+    author: 'Pedro Santos',
+    dealTitle: 'Rastreamento & CRM Varejo Omni',
+    clientName: 'OmniRetail Brasil',
+  },
+  {
+    id: 'act-306',
+    timestamp: '2026-08-01 15:00:00',
+    type: 'client_created',
+    description: 'Novo cliente cadastrado no CRM via Inbound Webhook.',
+    author: 'Sistema (Automation)',
+    clientName: 'NextGen Energy & Grid',
+  }
+];
+
+export const schemaEntities: SchemaEntity[] = [
+  {
+    id: 'schema-1',
+    name: 'Clients & Accounts',
+    tableName: 'crm_clients',
+    description: 'Coleção principal de contas corporativas, contendo informações institucionais, MRR e lead score.',
+    rowCount: 142,
+    securityRule: 'match /crm_clients/{clientId} { allow read, write: if request.auth != null && request.auth.token.role in ["admin", "ae", "sdr"]; }',
+    fields: [
+      { name: 'id', type: 'VARCHAR(64)', isPrimary: true, description: 'Identificador único do cliente' },
+      { name: 'name', type: 'VARCHAR(255)', description: 'Nome do executivo de contato principal' },
+      { name: 'company', type: 'VARCHAR(255)', description: 'Razão social ou nome fantasia da empresa' },
+      { name: 'email', type: 'VARCHAR(255)', description: 'Endereço corporativo de e-mail' },
+      { name: 'phone', type: 'VARCHAR(50)', description: 'Telefone para contato direto' },
+      { name: 'tier', type: 'ENUM', description: 'Porte da conta: Enterprise, Mid-Market ou SMB' },
+      { name: 'status', type: 'ENUM', description: 'Status no ciclo de vida: ativo, em_negociacao, lead, inativo' },
+      { name: 'leadScore', type: 'INTEGER', description: 'Pontuação preditiva de qualificação (0 a 100)' },
+      { name: 'mrr', type: 'DECIMAL(12,2)', description: 'Receita recorrente mensal projetada ou ativa' },
+      { name: 'createdAt', type: 'TIMESTAMP', description: 'Data de inclusão da conta no sistema' },
+      { name: 'assignedAgent', type: 'VARCHAR(100)', description: 'Responsável principal pela conta' }
+    ]
+  },
+  {
+    id: 'schema-2',
+    name: 'Sales Opportunities (Deals)',
+    tableName: 'crm_deals',
+    description: 'Pipeline de oportunidades de negócios com estágios do funil, probabilidade e responsável.',
+    rowCount: 86,
+    securityRule: 'match /crm_deals/{dealId} { allow read: if request.auth != null; allow write: if request.auth.token.role in ["admin", "ae"]; }',
+    fields: [
+      { name: 'id', type: 'VARCHAR(64)', isPrimary: true, description: 'ID da oportunidade' },
+      { name: 'title', type: 'VARCHAR(255)', description: 'Nome descritivo da negociação' },
+      { name: 'clientId', type: 'VARCHAR(64)', isForeign: true, description: 'FK para crm_clients.id' },
+      { name: 'value', type: 'DECIMAL(14,2)', description: 'Valor total do contrato/oportunidade' },
+      { name: 'stage', type: 'ENUM', description: 'Estágio do funil Kanban' },
+      { name: 'probability', type: 'INTEGER', description: 'Percentual estimado de fechamento (0-100%)' },
+      { name: 'expectedCloseDate', type: 'DATE', description: 'Previsão estimada para fechamento' },
+      { name: 'priority', type: 'ENUM', description: 'Urgência do negócio: Alta, Média, Baixa' },
+      { name: 'assignedTo', type: 'VARCHAR(100)', description: 'Executivo de conta responsável' },
+      { name: 'tags', type: 'ARRAY<TEXT>', description: 'Rótulos organizacionais' }
+    ]
+  },
+  {
+    id: 'schema-3',
+    name: 'Audit Stream & History Logs',
+    tableName: 'crm_audit_logs',
+    description: 'Trilha inviolável de auditoria gravando todas as interações, e-mails, reuniões e avanços de pipeline.',
+    rowCount: 1240,
+    securityRule: 'match /crm_audit_logs/{logId} { allow read: if request.auth != null; allow create: if request.auth != null; allow update, delete: if false; }',
+    fields: [
+      { name: 'id', type: 'VARCHAR(64)', isPrimary: true, description: 'ID do registro de auditoria' },
+      { name: 'timestamp', type: 'TIMESTAMP', description: 'Carimbo de data/hora exato com milissegundos' },
+      { name: 'type', type: 'VARCHAR(50)', description: 'Categoria do evento (deal_moved, note_added, etc)' },
+      { name: 'description', type: 'TEXT', description: 'Histórico textual da ação' },
+      { name: 'author', type: 'VARCHAR(100)', description: 'Usuário ou sistema que realizou a ação' },
+      { name: 'metadata', type: 'JSONB', description: 'Payload adicional sobre o contexto da alteração' }
+    ]
+  },
+  {
+    id: 'schema-4',
+    name: 'Client Interaction Notes',
+    tableName: 'crm_client_notes',
+    description: 'Anotações, atas de reunião e relatórios de contato atrelados às contas corporativas.',
+    rowCount: 412,
+    securityRule: 'match /crm_client_notes/{noteId} { allow read, create: if request.auth != null; allow update, delete: if request.auth.uid == resource.data.authorId; }',
+    fields: [
+      { name: 'id', type: 'VARCHAR(64)', isPrimary: true, description: 'ID da nota' },
+      { name: 'clientId', type: 'VARCHAR(64)', isForeign: true, description: 'FK para crm_clients.id' },
+      { name: 'author', type: 'VARCHAR(100)', description: 'Nome do agente autor' },
+      { name: 'content', type: 'TEXT', description: 'Texto da observação ou ata de reunião' },
+      { name: 'timestamp', type: 'TIMESTAMP', description: 'Data/Hora de criação' }
+    ]
+  }
+];

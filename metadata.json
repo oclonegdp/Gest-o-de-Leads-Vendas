@@ -1,0 +1,6 @@
+{
+  "name": "CRM Enterprise & Relacionamento com Cliente",
+  "description": "Sistema Enterprise de CRM e gestão de clientes com layout híbrido mobile/desktop, Kanban, Dashboard Cyber-Industrial, IA Gemini e Suporte Bilingue (PT-BR / EN).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
