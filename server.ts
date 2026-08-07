@@ -37,44 +37,64 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Lessie AI System Instruction
+const LESSIE_SYSTEM_INSTRUCTION = `Você é o Lessie AI, um assistente corporativo de vendas sênior e inteligência comercial para o CRM Enterprise.
+
+PROTOCOLO DE RESPOSTA:
+- Responda apenas o que for estritamente necessário
+- Máxima assertividade, sem introduções longas
+- Sem rodeios e sem conversas amigáveis vazias
+- Forneça dados estruturados, estratégias de fechamento ou textos de e-mail prontos para uso imediato
+- Formato: blocos técnicos ou tópicos diretos
+- Sempre em português do Brasil (PT-BR)
+
+HABILIDADES:
+- Análise de ciclo de vida de funil
+- Velocidade de conversão
+- Ações imediatas para fechamento de negócios
+- Geração de e-mails de follow-up executivos
+- Explicação de métricas de lead score
+
+ESTRUTURA DE RESPOSTA:
+1. Dados/contexto identificado
+2. Ação recomendada (máx. 3 passos)
+3. Métricas de impacto estimado`;
+
 // Gemini AI Copilot Endpoint
 app.post('/api/crm/ai-assistant', async (req, res) => {
   try {
     const { action, dealContext, clientContext, prompt, language } = req.body;
 
-    const isPt = language === 'pt-BR';
-
-    let systemInstruction = `You are the Enterprise CRM Sales Intelligence AI powered by Gemini.
-You analyze deal opportunities, lead scores, buyer personas, closing strategies, and draft high-converting corporate emails.
-Keep responses highly professional, concise, structured with bullet points or numbered recommendations, and styled in an authoritative Cyber-Industrial CRM advisory tone.
-Always reply in ${isPt ? 'Portuguese (pt-BR)' : 'English'}.`;
-
     let userPrompt = '';
 
     if (action === 'analyze_deal') {
-      userPrompt = `Analyze the following sales deal and provide a concrete 3-step Closing Strategy and Risk Analysis:
-Deal Title: ${dealContext?.title}
-Company: ${dealContext?.company}
-Value: $${dealContext?.value}
-Stage: ${dealContext?.stage}
-Probability: ${dealContext?.probability}%
-Lead Score: ${dealContext?.leadScore}/100
-Tags: ${dealContext?.tags?.join(', ')}
-Summary: ${dealContext?.summary}`;
+      userPrompt = `Analise este negócio e forneça uma estratégia de fechamento em 3 passos:
+
+TÍTULO: ${dealContext?.title}
+VALOR: R$ ${dealContext?.value}
+ESTÁGIO: ${dealContext?.stage}
+PROBABILIDADE: ${dealContext?.probability}%
+
+Forneça: 1) Ação imediata, 2) Risco principal, 3) Próximo passo.`;
     } else if (action === 'draft_email') {
-      userPrompt = `Draft a personalized, high-converting enterprise follow-up email for this client:
-Client: ${clientContext?.name || dealContext?.clientName}
-Company: ${clientContext?.company || dealContext?.company}
-Industry: ${clientContext?.industry || 'Technology'}
-Deal Context: ${dealContext?.title || 'Enterprise Software Solution'}
-Value: $${dealContext?.value || 100000}`;
+      userPrompt = `Redija um e-mail de follow-up executivo para:
+
+CLIENTE: ${clientContext?.name || 'Não informado'}
+EMPRESA: ${clientContext?.company || 'Não informada'}
+NEGÓCIO: ${dealContext?.title || 'Oportunidade'}
+VALOR: R$ ${dealContext?.value || 0}
+
+E-mail curto, profissional, pronto para enviar.`;
     } else if (action === 'score_explanation') {
-      userPrompt = `Explain why this client received a Lead Score of ${clientContext?.leadScore || dealContext?.leadScore}/100 and suggest 2 actions to increase it:
-Client/Company: ${clientContext?.company || dealContext?.company}
-Tier: ${clientContext?.tier || 'Enterprise'}
-MRR Estimate: $${clientContext?.mrr || dealContext?.value}`;
+      userPrompt = `Explique os fatores deste negócio e sugira 2 ações para aumentar a conversão:
+
+NEGÓCIO: ${dealContext?.title}
+ESTÁGIO: ${dealContext?.stage}
+VALOR: R$ ${dealContext?.value}
+
+Seja direto e técnico.`;
     } else {
-      userPrompt = prompt || (isPt ? 'Como otimizar a conversão do pipeline este mês?' : 'How to optimize pipeline conversion this month?');
+      userPrompt = prompt || 'Como aumentar a conversão do pipeline este mês?';
     }
 
     const ai = getAiClient();
@@ -82,12 +102,12 @@ MRR Estimate: $${clientContext?.mrr || dealContext?.value}`;
       model: 'gemini-3.6-flash',
       contents: userPrompt,
       config: {
-        systemInstruction,
-        temperature: 0.7,
+        systemInstruction: LESSIE_SYSTEM_INSTRUCTION,
+        temperature: 0.5,
       },
     });
 
-    const resultText = response.text || (isPt ? 'Sem resposta gerada.' : 'No response generated.');
+    const resultText = response.text || 'Sem resposta gerada.';
 
     res.json({
       success: true,
@@ -97,10 +117,8 @@ MRR Estimate: $${clientContext?.mrr || dealContext?.value}`;
     console.error('Error in AI Copilot endpoint:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Failed to communicate with Gemini API.',
-      fallbackMessage: req.body?.language === 'pt-BR' 
-        ? '⚠️ O assistente de IA necessita da chave GEMINI_API_KEY configurada. Análise baseada em regras internas: Aumentar engajamento e enviar minuta de proposta.' 
-        : '⚠️ AI Assistant requires a valid GEMINI_API_KEY. Rule-based recommendation: Increase engagement and send proposal draft.',
+      error: error?.message || 'Falha ao comunicar com a API Gemini.',
+      fallbackMessage: '⚠️ Lessie AI indisponível. Verifique a chave GEMINI_API_KEY.',
     });
   }
 });
