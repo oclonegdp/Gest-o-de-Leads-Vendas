@@ -27,8 +27,7 @@ export function useCrmData(): UseCrmDataReturn {
   const fetchClients = async () => {
     const { data, error } = await supabase
       .from('crm_clients')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .select('*');
 
     if (error) throw error;
     return data || [];
@@ -37,8 +36,7 @@ export function useCrmData(): UseCrmDataReturn {
   const fetchDeals = async () => {
     const { data, error } = await supabase
       .from('crm_deals')
-      .select('*')
-      .order('updated_at', { ascending: false });
+      .select('*');
 
     if (error) throw error;
     return data || [];
@@ -48,7 +46,6 @@ export function useCrmData(): UseCrmDataReturn {
     const { data, error } = await supabase
       .from('crm_audit_logs')
       .select('*')
-      .order('timestamp', { ascending: false })
       .limit(50);
 
     if (error) throw error;
