@@ -6,7 +6,7 @@ import { getTranslation } from '../i18n';
 interface NewClientModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (clientData: Omit<Client, 'id' | 'createdAt' | 'notesCount' | 'notes'>) => void;
+  onSave: (clientData: Omit<Client, 'id' | 'created_at' | 'notes_count' | 'notes'>) => void;
   language: Language;
 }
 
@@ -32,18 +32,18 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const newClient: Omit<Client, 'id' | 'createdAt' | 'notesCount' | 'notes'> = {
+    const newClient: Omit<Client, 'id' | 'created_at' | 'notes_count' | 'notes'> = {
       name: name || 'Executivo de Contas',
       company: company || 'Nova Conta S.A.',
       email: email || 'contato@novaconta.com.br',
       phone: phone || '+55 11 90000-0000',
       tier,
       status,
-      leadScore: Math.floor(Math.random() * 25) + 75, // 75-100 score
+      lead_score: Math.floor(Math.random() * 25) + 75,
       mrr: Number(mrr) || 30000,
-      lastContactDate: new Date().toISOString().slice(0, 10),
+      last_contact_date: new Date().toISOString().slice(0, 10),
       industry: industry || 'Geral',
-      assignedAgent: 'Carlos Mendez (Senior AE)',
+      assigned_agent: 'Carlos Mendez (Senior AE)',
     };
 
     onSave(newClient);

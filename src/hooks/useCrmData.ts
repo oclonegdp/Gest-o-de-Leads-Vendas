@@ -9,9 +9,9 @@ interface UseCrmDataReturn {
   loading: boolean;
   error: string | null;
   refreshData: () => Promise<void>;
-  addClient: (client: Omit<Client, 'id' | 'createdAt' | 'notesCount' | 'notes'>) => Promise<Client | null>;
+  addClient: (client: Omit<Client, 'id' | 'created_at' | 'notes_count' | 'notes'>) => Promise<Client | null>;
   updateClient: (id: string, updates: Partial<Client>) => Promise<boolean>;
-  addDeal: (deal: Omit<Deal, 'id' | 'updatedAt'>) => Promise<Deal | null>;
+  addDeal: (deal: Omit<Deal, 'id' | 'updated_at'>) => Promise<Deal | null>;
   updateDeal: (id: string, updates: Partial<Deal>) => Promise<boolean>;
   addNote: (clientId: string, content: string, author: string) => Promise<ClientNote | null>;
   addActivity: (activity: Omit<ActivityLog, 'id'>) => Promise<boolean>;
@@ -28,7 +28,7 @@ export function useCrmData(): UseCrmDataReturn {
     const { data, error } = await supabase
       .from('crm_clients')
       .select('*')
-      .order('createdAt', { ascending: false });
+      .order('created_at', { ascending: false });
 
     if (error) throw error;
     return data || [];
@@ -38,7 +38,7 @@ export function useCrmData(): UseCrmDataReturn {
     const { data, error } = await supabase
       .from('crm_deals')
       .select('*')
-      .order('updatedAt', { ascending: false });
+      .order('updated_at', { ascending: false });
 
     if (error) throw error;
     return data || [];
@@ -76,13 +76,13 @@ export function useCrmData(): UseCrmDataReturn {
     }
   };
 
-  const addClient = async (clientData: Omit<Client, 'id' | 'createdAt' | 'notesCount' | 'notes'>): Promise<Client | null> => {
+  const addClient = async (clientData: Omit<Client, 'id' | 'created_at' | 'notes_count' | 'notes'>): Promise<Client | null> => {
     try {
       const { data, error } = await supabase
         .from('crm_clients')
         .insert({
           ...clientData,
-          notesCount: 0,
+          notes_count: 0,
         })
         .select()
         .single();
@@ -114,7 +114,7 @@ export function useCrmData(): UseCrmDataReturn {
     }
   };
 
-  const addDeal = async (dealData: Omit<Deal, 'id' | 'updatedAt'>): Promise<Deal | null> => {
+  const addDeal = async (dealData: Omit<Deal, 'id' | 'updated_at'>): Promise<Deal | null> => {
     try {
       const { data, error } = await supabase
         .from('crm_deals')
@@ -136,12 +136,12 @@ export function useCrmData(): UseCrmDataReturn {
     try {
       const { error } = await supabase
         .from('crm_deals')
-        .update({ ...updates, updatedAt: new Date().toISOString() })
+        .update({ ...updates, updated_at: new Date().toISOString() })
         .eq('id', id);
 
       if (error) throw error;
       
-      setDeals(prev => prev.map(d => d.id === id ? { ...d, ...updates, updatedAt: new Date().toISOString() } : d));
+      setDeals(prev => prev.map(d => d.id === id ? { ...d, ...updates, updated_at: new Date().toISOString() } : d));
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update deal');
@@ -154,7 +154,7 @@ export function useCrmData(): UseCrmDataReturn {
       const { data, error } = await supabase
         .from('crm_client_notes')
         .insert({
-          clientId,
+          client_id: clientId,
           author,
           content,
           timestamp: new Date().toISOString(),
@@ -164,12 +164,11 @@ export function useCrmData(): UseCrmDataReturn {
 
       if (error) throw error;
       
-      // Update local state
       setClients(prev => prev.map(c => {
         if (c.id === clientId) {
           return {
             ...c,
-            notesCount: c.notesCount + 1,
+            notes_count: c.notes_count + 1,
             notes: [data, ...(c.notes || [])],
           };
         }

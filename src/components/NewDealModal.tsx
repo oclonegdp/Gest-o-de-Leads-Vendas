@@ -7,7 +7,7 @@ interface NewDealModalProps {
   clients: Client[];
   isOpen: boolean;
   onClose: () => void;
-  onSave: (dealData: Omit<Deal, 'id' | 'updatedAt'>) => void;
+  onSave: (dealData: Omit<Deal, 'id' | 'updated_at'>) => void;
   language: Language;
 }
 
@@ -34,17 +34,17 @@ export const NewDealModal: React.FC<NewDealModalProps> = ({
     e.preventDefault();
     const client = clients.find((c) => c.id === clientId) || clients[0];
 
-    const newDeal: Omit<Deal, 'id' | 'updatedAt'> = {
+    const newDeal: Omit<Deal, 'id' | 'updated_at'> = {
       title: title || `Novo Projeto (${client.company})`,
-      clientId: client.id,
-      clientName: client.name,
+      client_id: client.id,
+      client_name: client.name,
       company: client.company,
       value: Number(value) || 100000,
       stage,
       probability: Number(probability) || 50,
-      expectedCloseDate: '2026-09-30',
-      leadScore: client.leadScore,
-      assignedTo: 'Carlos Mendez',
+      expected_close_date: '2026-09-30',
+      lead_score: client.lead_score,
+      assigned_to: 'Carlos Mendez',
       priority,
       tags: tagsInput.split(',').map((t) => t.trim()).filter(Boolean),
       summary: 'Nova oportunidade registrada via interface do CRM Enterprise.',
@@ -127,7 +127,7 @@ export const NewDealModal: React.FC<NewDealModalProps> = ({
                 className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
               >
                 <option value="Alta">Alta</option>
-                <option value="Média">Média</option>
+                <option value="Media">Media</option>
                 <option value="Baixa">Baixa</option>
               </select>
             </div>

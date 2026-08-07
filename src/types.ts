@@ -13,14 +13,14 @@ export interface Client {
   phone: string;
   tier: ClientTier;
   status: ClientStatus;
-  leadScore: number;
-  mrr: number; // Monthly Recurring Revenue
-  createdAt: string;
-  lastContactDate: string;
+  lead_score: number;
+  mrr: number;
+  created_at: string;
+  last_contact_date: string;
   industry: string;
-  notesCount: number;
-  avatarUrl?: string;
-  assignedAgent: string;
+  notes_count: number;
+  avatar_url?: string;
+  assigned_agent: string;
   notes?: ClientNote[];
 }
 
@@ -39,23 +39,23 @@ export type DealStage =
   | 'fechado_ganho' 
   | 'fechado_perdido';
 
-export type PriorityLevel = 'Alta' | 'Média' | 'Baixa';
+export type PriorityLevel = 'Alta' | 'Media' | 'Baixa';
 
 export interface Deal {
   id: string;
   title: string;
-  clientId: string;
-  clientName: string;
+  client_id: string;
+  client_name: string;
   company: string;
   value: number;
   stage: DealStage;
-  probability: number; // 0-100%
-  expectedCloseDate: string;
-  leadScore: number;
-  assignedTo: string;
+  probability: number;
+  expected_close_date: string;
+  lead_score: number;
+  assigned_to: string;
   priority: PriorityLevel;
   tags: string[];
-  updatedAt: string;
+  updated_at: string;
   summary: string;
 }
 
@@ -70,11 +70,11 @@ export type ActivityType =
 export interface ActivityLog {
   id: string;
   timestamp: string;
-  type: ActivityType;
+  type: string;
   description: string;
   author: string;
-  dealTitle?: string;
-  clientName?: string;
+  deal_title?: string;
+  client_name?: string;
   metadata?: Record<string, any>;
 }
 

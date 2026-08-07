@@ -63,8 +63,8 @@ export default function App() {
       type,
       description,
       author: 'Carlos Mendez (AE)',
-      clientName,
-      dealTitle,
+      client_name: clientName,
+      deal_title: dealTitle,
     });
   };
 
@@ -111,7 +111,7 @@ export default function App() {
   };
 
   // Save new deal
-  const handleSaveNewDeal = async (newDealData: Omit<Deal, 'id' | 'updatedAt'>) => {
+  const handleSaveNewDeal = async (newDealData: Omit<Deal, 'id' | 'updated_at'>) => {
     const newDeal = await addDeal(newDealData);
     if (newDeal) {
       await logActivity(
@@ -124,7 +124,7 @@ export default function App() {
   };
 
   // Save new client
-  const handleSaveNewClient = async (newClientData: Omit<Client, 'id' | 'createdAt' | 'notesCount' | 'notes'>) => {
+  const handleSaveNewClient = async (newClientData: Omit<Client, 'id' | 'created_at' | 'notes_count' | 'notes'>) => {
     const newClient = await addClient(newClientData);
     if (newClient) {
       await logActivity(
