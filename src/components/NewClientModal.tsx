@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { X, Building2 } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Client, ClientTier, ClientStatus, Language } from '../types';
 import { getTranslation } from '../i18n';
 
 interface NewClientModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (clientData: Omit<Client, 'id' | 'created_at' | 'notes_count' | 'notes'>) => void;
+  onSave: (clientData: Omit<Client, 'id' | 'created_at' | 'updated_at'>) => void;
   language: Language;
 }
 
@@ -23,27 +23,21 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [tier, setTier] = useState<ClientTier>('Enterprise');
-  const [status, setStatus] = useState<ClientStatus>('em_negociacao');
   const [mrr, setMrr] = useState(50000);
-  const [industry, setIndustry] = useState('Tecnologia');
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const newClient: Omit<Client, 'id' | 'created_at' | 'notes_count' | 'notes'> = {
-      name: name || 'Executivo de Contas',
-      company: company || 'Nova Conta S.A.',
-      email: email || 'contato@novaconta.com.br',
+    const newClient: Omit<Client, 'id' | 'created_at' | 'updated_at'> = {
+      name: name || 'Novo Contato',
+      company: company || 'Nova Empresa',
+      email: email || 'contato@empresa.com',
       phone: phone || '+55 11 90000-0000',
       tier,
-      status,
-      lead_score: Math.floor(Math.random() * 25) + 75,
+      status: 'em_negociacao',
       mrr: Number(mrr) || 30000,
-      last_contact_date: new Date().toISOString().slice(0, 10),
-      industry: industry || 'Geral',
-      assigned_agent: 'Carlos Mendez (Senior AE)',
     };
 
     onSave(newClient);
@@ -61,45 +55,41 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-slate-400 block mb-1">Empresa / Razão Social</label>
-              <input
-                type="text"
-                required
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                placeholder="Ex: CyberCorp S.A."
-                className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
-              />
-            </div>
+          <div>
+            <label className="text-slate-400 block mb-1">Empresa</label>
+            <input
+              type="text"
+              required
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+              placeholder="Ex: TechCorp S.A."
+              className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
+            />
+          </div>
 
-            <div>
-              <label className="text-slate-400 block mb-1">Contato Principal</label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ex: Ana Paula"
-                className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
-              />
-            </div>
+          <div>
+            <label className="text-slate-400 block mb-1">Contato</label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Nome do contato"
+              className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-slate-400 block mb-1">E-mail Corporativo</label>
+              <label className="text-slate-400 block mb-1">E-mail</label>
               <input
                 type="email"
-                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="ana@cybercorp.com"
+                placeholder="email@empresa.com"
                 className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
               />
             </div>
-
             <div>
               <label className="text-slate-400 block mb-1">Telefone</label>
               <input
@@ -114,7 +104,7 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-slate-400 block mb-1">Tier do Cliente</label>
+              <label className="text-slate-400 block mb-1">Tier</label>
               <select
                 value={tier}
                 onChange={(e) => setTier(e.target.value as ClientTier)}
@@ -125,39 +115,12 @@ export const NewClientModal: React.FC<NewClientModalProps> = ({
                 <option value="SMB">SMB</option>
               </select>
             </div>
-
             <div>
-              <label className="text-slate-400 block mb-1">MRR Projetado (R$)</label>
+              <label className="text-slate-400 block mb-1">MRR (R$)</label>
               <input
                 type="number"
                 value={mrr}
                 onChange={(e) => setMrr(Number(e.target.value))}
-                className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-slate-400 block mb-1">Status do Lead</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ClientStatus)}
-                className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
-              >
-                <option value="em_negociacao">Em Negociação</option>
-                <option value="lead">Lead Prospecção</option>
-                <option value="ativo">Ativo</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="text-slate-400 block mb-1">Setor / Indústria</label>
-              <input
-                type="text"
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                placeholder="Ex: FinTech, SaaS..."
                 className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
               />
             </div>

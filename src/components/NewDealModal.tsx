@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, DollarSign, Plus } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Deal, DealStage, PriorityLevel, Client, Language } from '../types';
 import { getTranslation } from '../i18n';
 
@@ -7,7 +7,7 @@ interface NewDealModalProps {
   clients: Client[];
   isOpen: boolean;
   onClose: () => void;
-  onSave: (dealData: Omit<Deal, 'id' | 'updated_at'>) => void;
+  onSave: (dealData: Omit<Deal, 'id' | 'created_at' | 'updated_at'>) => void;
   language: Language;
 }
 
@@ -26,7 +26,6 @@ export const NewDealModal: React.FC<NewDealModalProps> = ({
   const [stage, setStage] = useState<DealStage>('qualificacao');
   const [priority, setPriority] = useState<PriorityLevel>('Alta');
   const [probability, setProbability] = useState(60);
-  const [tagsInput, setTagsInput] = useState('Enterprise, Cloud');
 
   if (!isOpen) return null;
 
@@ -34,20 +33,13 @@ export const NewDealModal: React.FC<NewDealModalProps> = ({
     e.preventDefault();
     const client = clients.find((c) => c.id === clientId) || clients[0];
 
-    const newDeal: Omit<Deal, 'id' | 'updated_at'> = {
-      title: title || `Novo Projeto (${client.company})`,
-      client_id: client.id,
-      client_name: client.name,
-      company: client.company,
+    const newDeal: Omit<Deal, 'id' | 'created_at' | 'updated_at'> = {
+      title: title || `Projeto - ${client?.company || 'Nova Oportunidade'}`,
+      client_id: client?.id || '',
       value: Number(value) || 100000,
       stage,
       probability: Number(probability) || 50,
-      expected_close_date: '2026-09-30',
-      lead_score: client.lead_score,
-      assigned_to: 'Carlos Mendez',
       priority,
-      tags: tagsInput.split(',').map((t) => t.trim()).filter(Boolean),
-      summary: 'Nova oportunidade registrada via interface do CRM Enterprise.',
     };
 
     onSave(newDeal);
@@ -72,7 +64,7 @@ export const NewDealModal: React.FC<NewDealModalProps> = ({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ex: Expansão Cloud Banking..."
+              placeholder="Ex: Expansão Cloud..."
               className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
             />
           </div>
@@ -102,7 +94,6 @@ export const NewDealModal: React.FC<NewDealModalProps> = ({
                 className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
               />
             </div>
-
             <div>
               <label className="text-slate-400 block mb-1">{t.modals.stageLabel}</label>
               <select
@@ -110,7 +101,7 @@ export const NewDealModal: React.FC<NewDealModalProps> = ({
                 onChange={(e) => setStage(e.target.value as DealStage)}
                 className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
               >
-                <option value="lead_novo">{t.kanban.stages.lead_novo}</option>
+                <option value="novo_lead">{t.kanban.stages.lead_novo}</option>
                 <option value="qualificacao">{t.kanban.stages.qualificacao}</option>
                 <option value="proposta">{t.kanban.stages.proposta}</option>
                 <option value="negociacao">{t.kanban.stages.negociacao}</option>
@@ -131,7 +122,6 @@ export const NewDealModal: React.FC<NewDealModalProps> = ({
                 <option value="Baixa">Baixa</option>
               </select>
             </div>
-
             <div>
               <label className="text-slate-400 block mb-1">{t.modals.probabilityLabel}</label>
               <input
@@ -143,16 +133,6 @@ export const NewDealModal: React.FC<NewDealModalProps> = ({
                 className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
               />
             </div>
-          </div>
-
-          <div>
-            <label className="text-slate-400 block mb-1">{t.modals.tagsLabel}</label>
-            <input
-              type="text"
-              value={tagsInput}
-              onChange={(e) => setTagsInput(e.target.value)}
-              className="w-full bg-[#141722] border border-[#1E2230] rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-[#FF6B00]"
-            />
           </div>
 
           <div className="pt-3 border-t border-[#1E2230] flex justify-end gap-2">

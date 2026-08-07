@@ -3,7 +3,7 @@ export type TabType = 'dashboard' | 'kanban' | 'clients' | 'history' | 'ai' | 's
 export type Language = 'pt-BR' | 'en';
 
 export type ClientTier = 'Enterprise' | 'Mid-Market' | 'SMB';
-export type ClientStatus = 'ativo' | 'em_negociacao' | 'lead' | 'inativo';
+export type ClientStatus = 'ativo' | 'em_negociacao' | 'lead' | 'inativo' | 'ACTIVE';
 
 export interface Client {
   id: string;
@@ -13,22 +13,9 @@ export interface Client {
   phone: string;
   tier: ClientTier;
   status: ClientStatus;
-  lead_score: number;
   mrr: number;
   created_at: string;
-  last_contact_date: string;
-  industry: string;
-  notes_count: number;
-  avatar_url?: string;
-  assigned_agent: string;
-  notes?: ClientNote[];
-}
-
-export interface ClientNote {
-  id: string;
-  author: string;
-  timestamp: string;
-  content: string;
+  updated_at: string;
 }
 
 export type DealStage = 
@@ -37,26 +24,21 @@ export type DealStage =
   | 'proposta' 
   | 'negociacao' 
   | 'fechado_ganho' 
-  | 'fechado_perdido';
+  | 'fechado_perdido'
+  | 'novo_lead';
 
-export type PriorityLevel = 'Alta' | 'Media' | 'Baixa';
+export type PriorityLevel = 'Alta' | 'Media' | 'Baixa' | 'MEDIA';
 
 export interface Deal {
   id: string;
   title: string;
   client_id: string;
-  client_name: string;
-  company: string;
   value: number;
   stage: DealStage;
-  probability: number;
-  expected_close_date: string;
-  lead_score: number;
-  assigned_to: string;
   priority: PriorityLevel;
-  tags: string[];
+  probability: number;
+  created_at: string;
   updated_at: string;
-  summary: string;
 }
 
 export type ActivityType = 
@@ -94,18 +76,4 @@ export interface SchemaEntity {
   rowCount: number;
   securityRule: string;
   fields: SchemaField[];
-}
-
-export interface AiCopilotRequest {
-  action: 'analyze_deal' | 'draft_email' | 'score_explanation' | 'general_chat' | 'close_strategy';
-  dealId?: string;
-  clientId?: string;
-  prompt?: string;
-  language: Language;
-}
-
-export interface AiCopilotResponse {
-  result: string;
-  suggestions?: string[];
-  confidenceScore?: number;
 }

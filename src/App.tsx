@@ -9,9 +9,7 @@ import {
   Language, 
   Client, 
   Deal, 
-  ActivityLog, 
-  DealStage, 
-  ActivityType 
+  DealStage
 } from './types';
 import { useCrmData } from './hooks/useCrmData';
 import { AppShell } from './components/AppShell';
@@ -30,48 +28,29 @@ export default function App() {
   const [language, setLanguage] = useState<Language>('pt-BR');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Supabase data hook
   const {
     clients,
     deals,
-    activities,
     loading,
     error,
     refreshData,
     addClient,
-    updateClient,
     addDeal,
     updateDeal,
-    addNote,
-    addActivity,
   } = useCrmData();
 
-  // Modals & Drawers State
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [selectedAiDeal, setSelectedAiDeal] = useState<Deal | null>(null);
   const [isNewDealModalOpen, setIsNewDealModalOpen] = useState<boolean>(false);
   const [isNewClientModalOpen, setIsNewClientModalOpen] = useState<boolean>(false);
 
-  // Calculated totals
   const activeDeals = deals.filter(d => d.stage !== 'fechado_perdido');
   const totalPipelineValue = activeDeals.reduce((sum, d) => sum + d.value, 0);
 
-  // Helper to add audit log
-  const logActivity = async (description: string, type: ActivityType, clientName?: string, dealTitle?: string) => {
-    await addActivity({
-      timestamp: new Date().toISOString(),
-      type,
-      description,
-      author: 'Carlos Mendez (AE)',
-      client_name: clientName,
-      deal_title: dealTitle,
-    });
-  };
-
-  // Move deal stage in Kanban
   const handleMoveStage = async (dealId: string, newStage: DealStage) => {
     let probabilityMap: Record<DealStage, number> = {
       lead_novo: 25,
+      novo_lead: 25,
       qualificacao: 45,
       proposta: 70,
       negociacao: 85,
@@ -79,91 +58,45 @@ export default function App() {
       fechado_perdido: 0,
     };
 
-    const deal = deals.find(d => d.id === dealId);
-    if (deal) {
-      await updateDeal(dealId, {
-        stage: newStage,
-        probability: probabilityMap[newStage],
-      });
-
-      await logActivity(
-        `Avançou o estágio do negócio para "${newStage}" (${probabilityMap[newStage]}% prob.)`,
-        'deal_moved',
-        deal.company,
-        deal.title
-      );
-    }
+    await updateDeal(dealId, {
+      stage: newStage,
+      probability: probabilityMap[newStage] || 50,
+    });
   };
 
-  // Add Note to Client Profile
-  const handleAddNote = async (clientId: string, noteContent: string) => {
-    const note = await addNote(clientId, noteContent, 'Carlos Mendez');
-    if (note) {
-      const client = clients.find(c => c.id === clientId);
-      if (client) {
-        await logActivity(
-          `Nota registrada: "${noteContent.slice(0, 40)}..."`,
-          'note_added',
-          client.company
-        );
-      }
-    }
+  const handleSaveNewDeal = async (newDealData: Omit<Deal, 'id' | 'created_at' | 'updated_at'>) => {
+    await addDeal(newDealData);
   };
 
-  // Save new deal
-  const handleSaveNewDeal = async (newDealData: Omit<Deal, 'id' | 'updated_at'>) => {
-    const newDeal = await addDeal(newDealData);
-    if (newDeal) {
-      await logActivity(
-        `Nova oportunidade criada: "${newDeal.title}" (R$ ${newDeal.value.toLocaleString('pt-BR')})`,
-        'deal_created',
-        newDeal.company,
-        newDeal.title
-      );
-    }
+  const handleSaveNewClient = async (newClientData: Omit<Client, 'id' | 'created_at' | 'updated_at'>) => {
+    await addClient(newClientData);
   };
 
-  // Save new client
-  const handleSaveNewClient = async (newClientData: Omit<Client, 'id' | 'created_at' | 'notes_count' | 'notes'>) => {
-    const newClient = await addClient(newClientData);
-    if (newClient) {
-      await logActivity(
-        `Novo cliente cadastrado no CRM: "${newClient.company}"`,
-        'client_created',
-        newClient.company
-      );
-    }
-  };
-
-  // Trigger Ask AI for specific deal
   const handleAskAiAboutDeal = (deal: Deal) => {
     setSelectedAiDeal(deal);
     setActiveTab('ai');
   };
 
-  // Show loading state
   if (loading) {
     return (
       <div className="min-h-screen bg-[#090A0F] flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-400 mx-auto mb-4"></div>
-          <p className="text-gray-400">Carregando dados do CRM...</p>
+          <p className="text-gray-400">Carregando...</p>
         </div>
       </div>
     );
   }
 
-  // Show error state
   if (error) {
     return (
       <div className="min-h-screen bg-[#090A0F] flex items-center justify-center">
         <div className="text-center">
-          <div className="text-red-500 text-6xl mb-4">⚠️</div>
-          <h2 className="text-xl font-semibold text-white mb-2">Erro ao carregar dados</h2>
+          <h2 className="text-xl font-semibold text-white mb-2">Erro</h2>
           <p className="text-gray-400 mb-4">{error}</p>
           <button
             onClick={refreshData}
-            className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition-colors"
+            className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
           >
             Tentar novamente
           </button>
@@ -194,7 +127,7 @@ export default function App() {
           <DashboardView
             clients={clients}
             deals={deals}
-            activities={activities}
+            activities={[]}
             language={language}
             onTabChange={setActiveTab}
             onSelectClient={(c) => {
@@ -219,7 +152,7 @@ export default function App() {
             clients={clients}
             selectedClient={selectedClient}
             onSelectClient={setSelectedClient}
-            onAddNote={handleAddNote}
+            onAddNote={() => {}}
             onOpenNewClientModal={() => setIsNewClientModalOpen(true)}
             language={language}
           />
@@ -227,8 +160,8 @@ export default function App() {
 
         {activeTab === 'history' && (
           <HistoryView
-            activities={activities}
-            onSimulateActivity={(desc, type) => logActivity(desc, type, 'Simulação de Teste')}
+            activities={[]}
+            onSimulateActivity={() => {}}
             language={language}
           />
         )}
@@ -247,7 +180,6 @@ export default function App() {
         )}
       </div>
 
-      {/* Modals */}
       <NewDealModal
         clients={clients}
         isOpen={isNewDealModalOpen}

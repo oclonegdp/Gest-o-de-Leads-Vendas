@@ -1,26 +1,21 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Client, Deal, ActivityLog, ClientNote } from '../types';
+import { Client, Deal } from '../types';
 
 interface UseCrmDataReturn {
   clients: Client[];
   deals: Deal[];
-  activities: ActivityLog[];
   loading: boolean;
   error: string | null;
   refreshData: () => Promise<void>;
-  addClient: (client: Omit<Client, 'id' | 'created_at' | 'notes_count' | 'notes'>) => Promise<Client | null>;
-  updateClient: (id: string, updates: Partial<Client>) => Promise<boolean>;
-  addDeal: (deal: Omit<Deal, 'id' | 'updated_at'>) => Promise<Deal | null>;
+  addClient: (client: Omit<Client, 'id' | 'created_at' | 'updated_at'>) => Promise<Client | null>;
+  addDeal: (deal: Omit<Deal, 'id' | 'created_at' | 'updated_at'>) => Promise<Deal | null>;
   updateDeal: (id: string, updates: Partial<Deal>) => Promise<boolean>;
-  addNote: (clientId: string, content: string, author: string) => Promise<ClientNote | null>;
-  addActivity: (activity: Omit<ActivityLog, 'id'>) => Promise<boolean>;
 }
 
 export function useCrmData(): UseCrmDataReturn {
   const [clients, setClients] = useState<Client[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
-  const [activities, setActivities] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,30 +37,18 @@ export function useCrmData(): UseCrmDataReturn {
     return data || [];
   };
 
-  const fetchActivities = async () => {
-    const { data, error } = await supabase
-      .from('crm_audit_logs')
-      .select('*')
-      .limit(50);
-
-    if (error) throw error;
-    return data || [];
-  };
-
   const refreshData = async () => {
     try {
       setLoading(true);
       setError(null);
       
-      const [clientsData, dealsData, activitiesData] = await Promise.all([
+      const [clientsData, dealsData] = await Promise.all([
         fetchClients(),
         fetchDeals(),
-        fetchActivities(),
       ]);
 
       setClients(clientsData);
       setDeals(dealsData);
-      setActivities(activitiesData);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch data');
     } finally {
@@ -73,14 +56,11 @@ export function useCrmData(): UseCrmDataReturn {
     }
   };
 
-  const addClient = async (clientData: Omit<Client, 'id' | 'created_at' | 'notes_count' | 'notes'>): Promise<Client | null> => {
+  const addClient = async (clientData: Omit<Client, 'id' | 'created_at' | 'updated_at'>): Promise<Client | null> => {
     try {
       const { data, error } = await supabase
         .from('crm_clients')
-        .insert({
-          ...clientData,
-          notes_count: 0,
-        })
+        .insert(clientData)
         .select()
         .single();
 
@@ -94,24 +74,7 @@ export function useCrmData(): UseCrmDataReturn {
     }
   };
 
-  const updateClient = async (id: string, updates: Partial<Client>): Promise<boolean> => {
-    try {
-      const { error } = await supabase
-        .from('crm_clients')
-        .update(updates)
-        .eq('id', id);
-
-      if (error) throw error;
-      
-      setClients(prev => prev.map(c => c.id === id ? { ...c, ...updates } : c));
-      return true;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update client');
-      return false;
-    }
-  };
-
-  const addDeal = async (dealData: Omit<Deal, 'id' | 'updated_at'>): Promise<Deal | null> => {
+  const addDeal = async (dealData: Omit<Deal, 'id' | 'created_at' | 'updated_at'>): Promise<Deal | null> => {
     try {
       const { data, error } = await supabase
         .from('crm_deals')
@@ -146,55 +109,6 @@ export function useCrmData(): UseCrmDataReturn {
     }
   };
 
-  const addNote = async (clientId: string, content: string, author: string): Promise<ClientNote | null> => {
-    try {
-      const { data, error } = await supabase
-        .from('crm_client_notes')
-        .insert({
-          client_id: clientId,
-          author,
-          content,
-          timestamp: new Date().toISOString(),
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-      
-      setClients(prev => prev.map(c => {
-        if (c.id === clientId) {
-          return {
-            ...c,
-            notes_count: c.notes_count + 1,
-            notes: [data, ...(c.notes || [])],
-          };
-        }
-        return c;
-      }));
-
-      return data;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add note');
-      return null;
-    }
-  };
-
-  const addActivity = async (activityData: Omit<ActivityLog, 'id'>): Promise<boolean> => {
-    try {
-      const { error } = await supabase
-        .from('crm_audit_logs')
-        .insert(activityData);
-
-      if (error) throw error;
-      
-      setActivities(prev => [{ ...activityData, id: `act-${Date.now()}` }, ...prev]);
-      return true;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add activity');
-      return false;
-    }
-  };
-
   useEffect(() => {
     refreshData();
   }, []);
@@ -202,15 +116,11 @@ export function useCrmData(): UseCrmDataReturn {
   return {
     clients,
     deals,
-    activities,
     loading,
     error,
     refreshData,
     addClient,
-    updateClient,
     addDeal,
     updateDeal,
-    addNote,
-    addActivity,
   };
 }
