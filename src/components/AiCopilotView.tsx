@@ -38,7 +38,7 @@ export const AiCopilotView: React.FC<AiCopilotViewProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const activeDeal = deals.find(d => d.id === selectedDealId);
-  const activeClient = clients.find(c => c.company === activeDeal?.company || c.id === activeDeal?.clientId);
+  const activeClient = clients.find(c => c.id === activeDeal?.client_id);
 
   const runAiAction = async (actionType: 'analyze_deal' | 'draft_email' | 'score_explanation' | 'custom') => {
     setLoading(true);
@@ -117,7 +117,7 @@ export const AiCopilotView: React.FC<AiCopilotViewProps> = ({
             >
               {deals.map((deal) => (
                 <option key={deal.id} value={deal.id}>
-                  {deal.company} — {deal.title} (R$ {deal.value.toLocaleString('pt-BR')})
+                  {deal.title} (R$ {deal.value.toLocaleString('pt-BR')})
                 </option>
               ))}
             </select>
@@ -129,7 +129,7 @@ export const AiCopilotView: React.FC<AiCopilotViewProps> = ({
                   <span>Estágio: <span className="text-[#FF6B00]">{activeDeal.stage}</span></span>
                   <span className="text-emerald-400">{activeDeal.probability}% prob</span>
                 </div>
-                <div>Score: <span className="font-bold text-white">{activeDeal.leadScore}/100</span></div>
+                <div>Valor: <span className="font-bold text-white">R$ {activeDeal.value.toLocaleString('pt-BR')}</span></div>
               </div>
             )}
           </div>

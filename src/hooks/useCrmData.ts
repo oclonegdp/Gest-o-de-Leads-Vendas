@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { Client, Deal } from '../types';
 
 interface UseCrmDataReturn {
   clients: Client[];
+  setClients: React.Dispatch<React.SetStateAction<Client[]>>;
   deals: Deal[];
   loading: boolean;
   error: string | null;
@@ -115,6 +116,7 @@ export function useCrmData(): UseCrmDataReturn {
 
   return {
     clients,
+    setClients,
     deals,
     loading,
     error,

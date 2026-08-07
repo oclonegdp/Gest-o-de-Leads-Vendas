@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Globe, Plus, ShieldCheck, User } from 'lucide-react';
+import { Search, Globe, Plus, ShieldCheck, User, LogOut } from 'lucide-react';
 import { Language } from '../types';
 import { getTranslation } from '../i18n';
 
@@ -10,6 +10,7 @@ interface HeaderProps {
   onSearchChange: (query: string) => void;
   onOpenNewLeadModal: () => void;
   onOpenNewDealModal: () => void;
+  onLogout: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -19,6 +20,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSearchChange,
   onOpenNewLeadModal,
   onOpenNewDealModal,
+  onLogout,
 }) => {
   const t = getTranslation(language);
 
@@ -75,6 +77,16 @@ export const Header: React.FC<HeaderProps> = ({
           <Plus className="w-4 h-4 stroke-[3]" />
           <span className="hidden sm:inline">{t.newDealButton}</span>
           <span className="sm:hidden">+ Deal</span>
+        </button>
+
+        {/* Logout Button */}
+        <button
+          onClick={onLogout}
+          className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#141722] hover:bg-red-500/20 border border-[#1E2230] hover:border-red-500/40 rounded-lg text-xs font-mono text-slate-300 hover:text-red-400 transition-colors cursor-pointer"
+          title="Sair / Logout"
+        >
+          <LogOut className="w-4 h-4" />
+          <span className="hidden sm:inline">Sair</span>
         </button>
 
         {/* User Profile */}

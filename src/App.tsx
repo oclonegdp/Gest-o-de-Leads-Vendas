@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   TabType, 
   Language, 
@@ -12,6 +12,7 @@ import {
   DealStage
 } from './types';
 import { useCrmData } from './hooks/useCrmData';
+import { supabase } from './lib/supabase';
 import { AppShell } from './components/AppShell';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
@@ -22,14 +23,19 @@ import { AiCopilotView } from './components/AiCopilotView';
 import { SchemaView } from './components/SchemaView';
 import { NewDealModal } from './components/NewDealModal';
 import { NewClientModal } from './components/NewClientModal';
+import { ClientEditModal } from './components/ClientEditModal';
+import { LoginPage } from './components/LoginPage';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabType>('dashboard');
   const [language, setLanguage] = useState<Language>('pt-BR');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  const [checkingAuth, setCheckingAuth] = useState<boolean>(true);
 
   const {
     clients,
+    setClients,
     deals,
     loading,
     error,
@@ -43,6 +49,40 @@ export default function App() {
   const [selectedAiDeal, setSelectedAiDeal] = useState<Deal | null>(null);
   const [isNewDealModalOpen, setIsNewDealModalOpen] = useState<boolean>(false);
   const [isNewClientModalOpen, setIsNewClientModalOpen] = useState<boolean>(false);
+  const [isEditClientModalOpen, setIsEditClientModalOpen] = useState<boolean>(false);
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
+
+  useEffect(() => {
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setIsLoggedIn(!!session);
+      setCheckingAuth(false);
+    };
+    checkSession();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsLoggedIn(!!session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setIsLoggedIn(false);
+  };
+
+  const handleEditClient = (client: Client) => {
+    setEditingClient(client);
+    setIsEditClientModalOpen(true);
+  };
+
+  const handleUpdateClient = (updatedClient: Client) => {
+    setClients(prev => prev.map(c => c.id === updatedClient.id ? updatedClient : c));
+    if (selectedClient?.id === updatedClient.id) {
+      setSelectedClient(updatedClient);
+    }
+  };
 
   const activeDeals = deals.filter(d => d.stage !== 'fechado_perdido');
   const totalPipelineValue = activeDeals.reduce((sum, d) => sum + d.value, 0);
@@ -76,6 +116,18 @@ export default function App() {
     setSelectedAiDeal(deal);
     setActiveTab('ai');
   };
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen bg-[#090A0F] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-400"></div>
+      </div>
+    );
+  }
+
+  if (!isLoggedIn) {
+    return <LoginPage onLogin={() => setIsLoggedIn(true)} />;
+  }
 
   if (loading) {
     return (
@@ -120,6 +172,7 @@ export default function App() {
         onSearchChange={setSearchQuery}
         onOpenNewLeadModal={() => setIsNewClientModalOpen(true)}
         onOpenNewDealModal={() => setIsNewDealModalOpen(true)}
+        onLogout={handleLogout}
       />
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#090A0F]">
@@ -152,6 +205,7 @@ export default function App() {
             clients={clients}
             selectedClient={selectedClient}
             onSelectClient={setSelectedClient}
+            onEditClient={handleEditClient}
             onAddNote={() => {}}
             onOpenNewClientModal={() => setIsNewClientModalOpen(true)}
             language={language}
@@ -192,6 +246,14 @@ export default function App() {
         isOpen={isNewClientModalOpen}
         onClose={() => setIsNewClientModalOpen(false)}
         onSave={handleSaveNewClient}
+        language={language}
+      />
+
+      <ClientEditModal
+        isOpen={isEditClientModalOpen}
+        onClose={() => setIsEditClientModalOpen(false)}
+        client={editingClient}
+        onUpdate={handleUpdateClient}
         language={language}
       />
     </AppShell>
