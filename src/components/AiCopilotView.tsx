@@ -47,30 +47,33 @@ export const AiCopilotView: React.FC<AiCopilotViewProps> = ({
     setErrorMsg(null);
     setAiOutput('');
 
+    // Get API key from localStorage
+    const storedApiKey = localStorage.getItem('crm_gemini_api_key') || '';
+
     try {
       const response = await fetch('/api/crm/ai-assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: actionType === 'custom' ? 'general_chat' : actionType,
+          action: actionType,
           dealContext: activeDeal,
           clientContext: activeClient,
           prompt: customPrompt,
-          language,
+          apiKey: storedApiKey,
         }),
       });
 
       const data = await response.json();
 
       if (data.success) {
-        setAiOutput(data.result);
+        setAiOutput(data.result || data.text);
       } else {
         setErrorMsg(data.fallbackMessage || data.error || 'Erro ao processar chamada de IA.');
-        setAiOutput(data.result || data.fallbackMessage || '');
+        setAiOutput('');
       }
     } catch (err: any) {
       console.error('Frontend error calling AI assistant:', err);
-      setErrorMsg('Falha de conexão com o servidor de IA. Verifique as rotas da API.');
+      setErrorMsg('Falha de conexão com o servidor de IA.');
     } finally {
       setLoading(false);
     }
