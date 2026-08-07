@@ -1,4 +1,4 @@
-const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const GROQ_API_BASE = 'https://api.groq.com/openai/v1';
 
 const SYSTEM_INSTRUCTION = `Você é o Lessie AI, um assistente corporativo de vendas sênior e inteligência comercial para o CRM Enterprise.
 
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
-    return res.status(200).json({ status: 'API AI Assistant Active' });
+    return res.status(200).json({ status: 'API AI Assistant Active - Groq Free' });
   }
 
   if (req.method !== 'POST') {
@@ -45,13 +45,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ success: false, error: 'Prompt ou ação obrigatório.' });
   }
 
-  const activeApiKey = apiKey || process.env.GEMINI_API_KEY;
+  const activeApiKey = apiKey || process.env.GROQ_API_KEY;
 
   if (!activeApiKey) {
     return res.status(400).json({
       success: false,
-      error: 'Chave de API do Gemini não configurada.',
-      fallbackMessage: '⚠️ Lessie AI indisponível. Insira sua chave de API na aba de configurações.',
+      error: 'Chave de API Groq não configurada.',
+      fallbackMessage: '⚠️ Lessie AI indisponível. Obtenha uma chave gratuita em console.groq.com',
     });
   }
 
@@ -82,36 +82,41 @@ Seja direto e técnico.`;
   }
 
   try {
-    const url = `${GEMINI_API_BASE}/models/gemini-2.0-flash:generateContent?key=${activeApiKey}`;
-
-    const geminiResponse = await fetch(url, {
+    const groqResponse = await fetch(`${GROQ_API_BASE}/chat/completions`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${activeApiKey}`,
+      },
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-        contents: [{ parts: [{ text: fullPrompt }] }],
-        generationConfig: { temperature: 0.5 },
+        model: 'llama-3.3-70b-versatile',
+        messages: [
+          { role: 'system', content: SYSTEM_INSTRUCTION },
+          { role: 'user', content: fullPrompt },
+        ],
+        temperature: 0.5,
+        max_tokens: 1024,
       }),
     });
 
-    const geminiData = await geminiResponse.json();
+    const groqData = await groqResponse.json();
 
-    if (!geminiResponse.ok) {
-      console.error('Gemini API error:', geminiData);
+    if (!groqResponse.ok) {
+      console.error('Groq API error:', groqData);
       return res.status(500).json({
         success: false,
-        error: geminiData.error?.message || 'Erro na API Gemini.',
+        error: groqData.error?.message || 'Erro na API Groq.',
       });
     }
 
-    const resultText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || 'Sem resposta gerada.';
+    const resultText = groqData.choices?.[0]?.message?.content || 'Sem resposta gerada.';
 
     return res.status(200).json({ success: true, result: resultText });
   } catch (error) {
     console.error('Error in AI Copilot endpoint:', error);
     return res.status(500).json({
       success: false,
-      error: error.message || 'Falha ao comunicar com a API Gemini.',
+      error: error.message || 'Falha ao comunicar com a API Groq.',
     });
   }
 }

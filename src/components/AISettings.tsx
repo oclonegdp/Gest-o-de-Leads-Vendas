@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Key, Save, Check, AlertCircle } from 'lucide-react';
+import { Key, Save, Check, AlertCircle, ExternalLink } from 'lucide-react';
 
 interface AISettingsProps {
   isOpen: boolean;
@@ -38,22 +38,31 @@ export const AISettings: React.FC<AISettingsProps> = ({ isOpen, onClose }) => {
         </div>
 
         <div className="space-y-4">
-          <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-amber-300">
-              Insira sua chave de API do Gemini para usar o Lessie AI. A chave é armazenada localmente no seu navegador.
-            </p>
+          <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
+            <div className="text-xs text-emerald-300">
+              <p className="font-bold mb-1">Groq API (Gratuito)</p>
+              <p>Obtenha uma chave gratuita em:</p>
+              <a
+                href="https://console.groq.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 mt-1"
+              >
+                console.groq.com <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
           </div>
 
           <div>
-            <label className="text-xs text-slate-400 block mb-1">Gemini API Key</label>
+            <label className="text-xs text-slate-400 block mb-1">API Key (Groq ou Gemini)</label>
             <div className="relative">
               <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input
                 type="password"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
-                placeholder="AIza..."
+                placeholder="gsk_..."
                 className="w-full bg-[#141722] border border-[#1E2230] rounded-lg pl-10 pr-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#FF6B00]"
               />
             </div>
