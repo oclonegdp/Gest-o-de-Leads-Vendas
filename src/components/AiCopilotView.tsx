@@ -8,12 +8,13 @@ import {
   Zap, 
   Mail, 
   Target, 
-  HelpCircle, 
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  Settings
 } from 'lucide-react';
 import { Deal, Client, Language } from '../types';
 import { getTranslation } from '../i18n';
+import { AISettings } from './AISettings';
 
 interface AiCopilotViewProps {
   deals: Deal[];
@@ -36,6 +37,7 @@ export const AiCopilotView: React.FC<AiCopilotViewProps> = ({
   const [aiOutput, setAiOutput] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
 
   const activeDeal = deals.find(d => d.id === selectedDealId);
   const activeClient = clients.find(c => c.id === activeDeal?.client_id);
@@ -89,7 +91,7 @@ export const AiCopilotView: React.FC<AiCopilotViewProps> = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 bg-[#8B5CF6]/20 text-[#C084FC] text-[10px] font-mono font-bold rounded border border-[#8B5CF6]/40 uppercase">
-              Gemini 3.6 Flash API
+              Lessie AI
             </span>
             <span className="w-2 h-2 bg-[#8B5CF6] rounded-full animate-ping" />
           </div>
@@ -99,6 +101,13 @@ export const AiCopilotView: React.FC<AiCopilotViewProps> = ({
           </h1>
           <p className="text-xs text-slate-400 font-mono">{t.ai.subtitle}</p>
         </div>
+        <button
+          onClick={() => setIsSettingsOpen(true)}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141722] hover:bg-[#1E2230] border border-[#1E2230] text-slate-300 rounded-lg text-xs font-mono transition-colors"
+        >
+          <Settings className="w-4 h-4" />
+          <span>Config API</span>
+        </button>
       </div>
 
       {/* Main Grid Controls */}
@@ -276,6 +285,7 @@ export const AiCopilotView: React.FC<AiCopilotViewProps> = ({
           </div>
         </div>
       </div>
+      <AISettings isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
     </div>
   );
 };

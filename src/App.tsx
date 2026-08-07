@@ -45,6 +45,17 @@ export default function App() {
     updateDeal,
   } = useCrmData();
 
+  const [activities, setActivities] = useState<any[]>([]);
+
+  const fetchActivities = async () => {
+    const { data } = await supabase.from('crm_audit_logs').select('*').limit(50);
+    if (data) setActivities(data);
+  };
+
+  useEffect(() => {
+    fetchActivities();
+  }, []);
+
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [selectedAiDeal, setSelectedAiDeal] = useState<Deal | null>(null);
   const [isNewDealModalOpen, setIsNewDealModalOpen] = useState<boolean>(false);
@@ -214,8 +225,8 @@ export default function App() {
 
         {activeTab === 'history' && (
           <HistoryView
-            activities={[]}
-            onSimulateActivity={() => {}}
+            activities={activities}
+            onRefresh={fetchActivities}
             language={language}
           />
         )}
